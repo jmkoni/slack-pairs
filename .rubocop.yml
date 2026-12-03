@@ -1,0 +1,26 @@
+# Loads Standard's rules so plain `rubocop` (e.g. an editor's format-on-save) matches `standardrb`.
+# https://github.com/standardrb/standard#running-standards-rules-via-rubocop
+require:
+  - standard
+
+plugins:
+  - standard-custom
+  - standard-performance
+  - rubocop-performance
+
+inherit_gem:
+  standard: config/base.yml
+  standard-custom: config/base.yml
+  standard-performance: config/base.yml
+
+inherit_mode:
+  merge:
+    - Exclude
+
+AllCops:
+  SuggestExtensions: false
+  # Paths standardrb ignores by default, which RuboCop would otherwise lint.
+  Exclude:
+    - "bin/*"
+    - "db/schema.rb"
+    - "tmp/**/*"
