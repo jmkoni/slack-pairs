@@ -18,6 +18,21 @@ module SlackPairs
       web_client.users_info(user: user_id)["user"]["real_name"]
     end
 
+    # Requires the users:read.email scope.
+    #
+    # @return [String, nil] the user ID, or nil if no Slack user has that email
+    def user_id_for_email(email)
+      web_client.users_lookupByEmail(email: email).user.id
+    rescue Slack::Web::Api::Errors::UsersNotFound
+      nil
+    end
+
+    # DMs one user without link previews, so Slack doesn't fetch (and use up) one-time links.
+    def private_message(user_id, text:)
+      conversation = web_client.conversations_open(users: user_id)
+      web_client.chat_postMessage(channel: conversation.channel.id, text: text, unfurl_links: false, unfurl_media: false)
+    end
+
     # Opens a group DM with the given users and posts to it.
     def message_group(user_ids, text: nil, blocks: nil)
       conversation = web_client.conversations_open(users: user_ids.join(","))

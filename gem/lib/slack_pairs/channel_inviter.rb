@@ -35,7 +35,7 @@ module SlackPairs
     attr_reader :config, :client
 
     def normalize(channel_name)
-      channel_name.downcase.sub("-", "_").to_sym
+      channel_name.strip.downcase.tr("-", "_").to_sym
     end
 
     def channel_not_found_message(name)

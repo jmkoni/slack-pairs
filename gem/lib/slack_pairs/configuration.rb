@@ -4,8 +4,18 @@ module SlackPairs
     # Slack bot OAuth token.
     attr_accessor :token
 
-    # Channels whose members get paired (groups of 2) or grouped (groups of 4).
+    # Channels whose members get paired or grouped.
     attr_accessor :pairing_channel, :groups_channel
+
+    # Pairs are this size, with a lone leftover member folded into the last pair.
+    attr_accessor :pair_size
+
+    # Groups are at most this size, and evened out so sizes differ by at most one.
+    attr_accessor :group_size
+
+    # Introduction texts. "{mentions}" becomes the members ("<@U1>, <@U2>, and <@U3>");
+    # "{channel}" becomes a link to the pairing or groups channel.
+    attr_accessor :pair_message, :group_message
 
     # Channel that receives /mods messages; its members are listed by `/mods list`.
     attr_accessor :mod_channel
@@ -23,6 +33,10 @@ module SlackPairs
     attr_accessor :logger
 
     def initialize
+      @pair_size = 2
+      @group_size = 4
+      @pair_message = Messages::DEFAULT_PAIR_MESSAGE
+      @group_message = Messages::DEFAULT_GROUP_MESSAGE
       @channels = {}
       @ignored_user_ids = []
       @contact_name = "an admin"

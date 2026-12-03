@@ -35,4 +35,26 @@ RSpec.describe SlackPairs::Client do
       client.reply(to: requester, text: "hi")
     end
   end
+
+  describe "#user_id_for_email" do
+    it "returns the Slack user's ID" do
+      allow(web_client).to receive(:users_lookupByEmail).with(email: "ada@example.com")
+        .and_return(OpenStruct.new(user: OpenStruct.new(id: "U1")))
+
+      expect(client.user_id_for_email("ada@example.com")).to eq("U1")
+    end
+
+    it "returns nil when no Slack user has that email" do
+      allow(web_client).to receive(:users_lookupByEmail).and_raise(Slack::Web::Api::Errors::UsersNotFound.new("users_not_found"))
+
+      expect(client.user_id_for_email("nobody@example.com")).to be_nil
+    end
+  end
+
+  it "sends a private message without link previews" do
+    allow(web_client).to receive(:conversations_open).with(users: "U1").and_return(conversation(2))
+    expect(web_client).to receive(:chat_postMessage).with(channel: 2, text: "https://example.com", unfurl_links: false, unfurl_media: false)
+
+    client.private_message("U1", text: "https://example.com")
+  end
 end
