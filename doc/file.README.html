@@ -6,13 +6,13 @@
 <title>
   File: README
   
-    &mdash; Documentation by YARD 0.9.28
+    &mdash; Documentation by YARD 0.9.46
   
 </title>
 
-  <link rel="stylesheet" href="css/style.css" type="text/css" />
+  <link rel="stylesheet" href="css/style.css" type="text/css">
 
-  <link rel="stylesheet" href="css/common.css" type="text/css" />
+  <link rel="stylesheet" href="css/common.css" type="text/css">
 
 <script type="text/javascript">
   pathId = "README";
@@ -27,6 +27,8 @@
 
   </head>
   <body>
+    <div id="main_progress" aria-hidden="true"></div>
+
     <div class="nav_wrap">
       <iframe id="nav" src="file_list.html?1"></iframe>
       <div id="resizer"></div>
@@ -57,98 +59,95 @@
         <div class="clear"></div>
       </div>
 
-      <div id="content"><div id='filecontents'>
-<h1 id="label-slack-pairs">slack-pairs</h1>
-
+      <div id="content"><div id='filecontents'><h1 id="slack_pairs">slack-pairs</h1>
 <p>This application is intended to be a self-hosted version of Donut, in addition to a bot that helps moderators of slack receive messages from their users. It can handle both groups and pairs.</p>
-
-<h2 id="label-System+Requirements">System Requirements</h2>
-
-<p>This application uses <a href="https://www.ruby-lang.org/en/documentation/installation/">Ruby 3.1.3</a>. You’ll need the following</p>
-<ul><li>
-<p><a href="https://rubygems.org/pages/download">RubyGems</a></p>
-</li><li>
-<p>bundler (<code>gem install bundler</code>)</p>
-</li><li>
-<p>required libraries (run <code>bundle install</code> from the application home directory)</p>
-</li></ul>
-
-<h2 id="label-Running-28ish-29+Locally">Running(ish) Locally</h2>
-
+<p>The pairing and bot logic lives in the <a href="gem/README.md"><code>slack_pairs</code> gem</a> in <code>gem/</code>. This Rails app receives Slack's slash-command webhooks and configures the gem for our workspace in <code>config/initializers/slack_pairs.rb</code>.</p>
+<h2 id="System_Requirements">System Requirements</h2>
+<p><strong>NOTE: if you want to use a version manager, please skip to the next section. Using a version manager is highly recommended.</strong></p>
+<p>This application uses <a href="https://www.ruby-lang.org/en/documentation/installation/">Ruby 3.4.10</a>. You'll need the following</p>
+<ul>
+<li><a href="https://rubygems.org/pages/download">RubyGems</a> (installed with rvm)</li>
+<li>bundler (<code>gem install bundler</code>)</li>
+<li>required libraries (run <code>bundle install</code> from the application home directory)</li>
+</ul>
+<h3 id="If_you_want_to_use_a_version_manager">If you want to use a version manager</h3>
+<p>You can use either <a href="https://github.com/rbenv/rbenv">rbenv</a> or <a href="https://rvm.io">rvm</a>. Further instructions assume use of rvm.</p>
+<ol>
+<li>Install rvm.</li>
+<li><code>rvm install ruby-3.4.10</code></li>
+<li><code>cd</code> into <code>slack-pairing</code> directory</li>
+<li>This should create a <code>slack-pairs</code> gemset (a self-contained set of installed gems to avoid conflicts).</li>
+<li><code>gem install bundler</code></li>
+<li><code>bundle install</code></li>
+<li>You are good to go!</li>
+</ol>
+<h2 id="Running_ish__Locally">Running(ish) Locally</h2>
 <p>You need four environment variables set:</p>
-<ol><li>
-<p><code>PAIRING CHANNEL</code> (if doing pairs)</p>
-</li><li>
-<p><code>GROUPS_CHANNEL</code> (if doing groups)</p>
-</li><li>
-<p><code>SLACK_OAUTH_TOKEN</code></p>
-</li><li>
-<p><code>SECRET_KEY_BASE</code></p>
-</li></ol>
-
+<ol>
+<li><code>PAIRING CHANNEL</code> (if doing pairs)</li>
+<li><code>GROUPS_CHANNEL</code> (if doing groups)</li>
+<li><code>SLACK_OAUTH_TOKEN</code></li>
+<li><code>SLACK_SIGNING_SECRET</code> (if doing the mod controller)</li>
+</ol>
 <p>You get the channel ids from visiting slack in the browser, clicking on the channel, then looking at the URL. The ID starting with C is your channel ID. For the Slack tokens, you will likely need to talk to SRE to get access to the app within Slack. If you have all these set, you can run it locally! However, keep in mind that, if you run the job, it will generate the groups and send out messages. So run with care! To run:</p>
-
 <p><code>rake create_groups</code></p>
-
-<p>If you want to run individual methods, the best bet is to run <code>rails c</code> to open up the console. Then you can run any of the individual methods (at least if they aren’t private). Example:</p>
-
-<pre class="code ruby"><code class="ruby">&gt; rails c
-Loading development environment (Rails 6.1.7)
-3.0.0 :001 &gt; pairs = CreateGroupsJob.balance_pairs([[1,2],[3,4],[5]])
+<p>If you want to run individual methods, the best bet is to run <code>rails c</code> to open up the console. Then you can run any of the individual methods (at least if they aren't private). Example:</p>
+<pre class="code shell"><code class="shell">&gt; rails c
+Loading development environment (Rails 8.1.4.1)
+3.4.10 :001 &gt; SlackPairs::Grouper.balance_pairs([[1,2],[3,4],[5]])
  =&gt; [[1, 2], [3, 4, 5]]
 </code></pre>
-
 <p>Note: You can do an example like this without setting the environment variables.</p>
-
-<h2 id="label-Running+tests">Running tests</h2>
-
-<p><code>bundle exec rspec</code> That’s it!</p>
-
-<h2 id="label-Running+the+linter">Running the linter</h2>
-
+<h2 id="Running_tests">Running tests</h2>
+<p><code>bundle exec rspec</code> for the app, and <code>cd gem &amp;&amp; bundle exec rspec</code> for the gem.
+That's it!</p>
+<h2 id="Running_the_linter">Running the linter</h2>
 <p><code>bundle exec standardrb --fix</code></p>
-
-<h2 id="label-Deploying+to+Slack">Deploying to Slack</h2>
-<ol><li>
-<p>Follow instructions and <a href="https://api.slack.com/authentication/basics">create a new slack app</a></p>
-</li><li>
-<p>Add the following Bot Token scopes to your slack app: <code>users:read</code>, <code>mpim:write</code>, <code>im:write</code>, <code>chat:write</code>, <code>channels:join</code>, <code>channels:manage</code>, <code>groups:write</code>, <code>groups:read</code>, <code>mpim:read</code>, <code>im:read</code>, and <code>channels:read</code>. <em>OR</em> copy <code>.slack_manifest.yml</code>, update the app name, and save an hour of your time.</p>
-</li><li>
-<p>Create a new app in Heroku or your hosting service of choice. Go to wherever you can add environment variables.</p>
-</li><li>
-<p>Get your secret key base and the oauth token for your newly created slack app. Store those as <code>SECRET_KEY_BASE</code> and <code>SLACK_OAUTH_TOKEN</code>.</p>
-</li><li>
-<p>Open up the channel you want to use the app in in your browser and get the channel ID. It should start with a “C”. Store this as <code>PAIRING_CHANNEL</code>.</p>
-</li><li>
-<p>Open up the channel you want to use the app in in your browser and get the channel ID. It should start with a “C”. Store this as <code>GROUPS_CHANNEL</code>.</p>
-</li><li>
-<p>Set environment variables in Github within your repo: Settings &gt; Secrets &gt; Actions &gt; New Repository Secret</p>
-</li><li>
-<p>Currently, the job will <a href="https://github.com/jmkoni/slack-pairs/blob/main/app/jobs/create_pairs_job.rb#L8">only run on Mondays on odd weeks</a>. Update this if you want to change it.</p>
-</li></ol>
-
+<h2 id="Deploying_to_Slack">Deploying to Slack</h2>
+<ol>
+<li>Follow instructions and <a href="https://api.slack.com/authentication/basics">create a new slack app</a></li>
+<li>Add the following Bot Token scopes to your slack app: <code>users:read</code>, <code>mpim:write</code>, <code>im:write</code>, <code>chat:write</code>, <code>channels:join</code>, <code>channels:manage</code>, <code>groups:write</code>, <code>groups:read</code>, <code>mpim:read</code>, <code>im:read</code>, and <code>channels:read</code>. <em>OR</em> copy <code>.slack_manifest.yml</code>, update the app name, and save an hour of your time.</li>
+<li>Create a new app in Heroku or your hosting service of choice. If you are not using <code>modbot</code>, you don't have to deploy! The jobs will run via GitHub Actions. Go to wherever you can add environment variables.</li>
+<li>Get your oauth token for your newly created slack app. To do this, go to &quot;OAuth &amp; Permissions&quot;, then, after installing the app, get the token from &quot;OAuth Tokens for Your Workspace&quot;. Store as <code>SLACK_OAUTH_TOKEN</code>.</li>
+<li>Open up the channel you want to use the app in in your browser and get the channel ID. It should start with a &quot;C&quot;. Store this as <code>PAIRING_CHANNEL</code>.</li>
+<li>Open up the channel you want to use the app in in your browser and get the channel ID. It should start with a &quot;C&quot;. Store this as <code>GROUPS_CHANNEL</code>.</li>
+<li>Set environment variables in Github within your repo: Settings &gt; Secrets &gt; Actions &gt; New Repository Secret</li>
+</ol>
 <p>If you are using the modbot portion:</p>
-<ol><li>
-<p>Add <code>MOD_CHANNEL</code> to Heroku environment variables. Get the channel by going to slack in your browser, opening up the mod channel, and getting the channel id.</p>
-</li><li>
-<p>Deploy app to Heroku (or your hosting service of choice).</p>
-</li><li>
-<p>Go to your app in Slack (where you added the bot tokens), go to slash commands and create a new one. Command should be:</p>
-</li><li>
-<p>Command: <code>/mods</code></p>
-</li><li>
-<p>Request URL: <code>https://your-app.herokuapp.com/mod</code></p>
-</li><li>
-<p>Short Description: <code>Notifies the mods channel</code></p>
-</li><li>
-<p>Usage Hint: '&lt;message to mods&gt;"</p>
-</li></ol>
-</div></div>
+<ol>
+<li>Add <code>MOD_CHANNEL</code> to Heroku environment variables. Get the channel by going to slack in your browser, opening up the mod channel, and getting the channel id.</li>
+<li>Add <code>SLACK_SIGNING_SECRET</code> to Heroku environment variables. Get this from &quot;Basic Information&quot; -&gt; &quot;Signing Secret&quot;.</li>
+<li>Deploy app to Heroku (or your hosting service of choice).</li>
+<li>Go to your app in Slack (where you added the bot tokens), go to slash commands and create a new one. Command should be:</li>
+</ol>
+<ul>
+<li>Command: <code>/mods</code></li>
+<li>Request URL: <code>https://your-app.herokuapp.com/mod</code></li>
+<li>Short Description: <code>Notifies the mods channel</code></li>
+<li>Usage Hint: <code>&lt;message to mods&gt;</code></li>
+</ul>
+<ol start="5">
+<li>For the <code>/add-to-channel</code> functionality, add a second slash command:</li>
+</ol>
+<ul>
+<li>Command: <code>/add-to-channel</code></li>
+<li>Request URL: <code>https://your-app.herokuapp.com/channels</code></li>
+<li>Short Description: <code>Adds you to the requested private channel</code></li>
+<li>Usage Hint: <code>&lt;channel identifier&gt; or help</code></li>
+</ul>
+<ol start="6">
+<li>Make sure to update the channels with the correct names and channel IDs in <code>config/initializers/slack_pairs.rb</code>.</li>
+</ol>
+<h2 id="Updating_the_gems">Updating the gems</h2>
+<p>Dependabot is turned on, but if you want to do it manually, run:</p>
+<p><code>bundle update</code></p>
+<h2 id="Updating_the_schedule">Updating the schedule</h2>
+<p>The job is run based on the schedule in <code>.github/workflows/create_groups.yml</code>. For help with cron, try <a href="https://crontab.guru">crontab.guru</a>.</p></div></div>
 
       <div id="footer">
-  Generated on Wed Dec 14 13:11:42 2022 by
+  Generated on Thu Dec  3 10:39:42 2026 by
   <a href="https://yardoc.org" title="Yay! A Ruby Documentation Tool" target="_parent">yard</a>
-  0.9.28 (ruby-3.1.3).
+  0.9.46 (ruby-3.4.10).
 </div>
 
     </div>
