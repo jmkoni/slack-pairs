@@ -1,0 +1,35 @@
+<% content_for :title, "Admins" %>
+<h1>Admins</h1>
+<p>Admins sign in with a link the bot DMs to the Slack account with their email.</p>
+
+<table>
+  <thead>
+    <tr><th>Email</th><th>Last signed in</th><th><span class="hint">Actions</span></th></tr>
+  </thead>
+  <tbody>
+    <% @users.each do |user| %>
+      <tr>
+        <td><%= user.email %></td>
+        <td><%= user.last_signed_in_at ? "#{time_ago_in_words(user.last_signed_in_at)} ago" : "Never" %></td>
+        <td>
+          <% if user == current_user %>
+            <span class="hint">You</span>
+          <% else %>
+            <%= button_to "Remove", admin_user_path(user), method: :delete, class: "link-button",
+                  form: {onsubmit: "return confirm('Remove #{j user.email}?')"} %>
+          <% end %>
+        </td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+
+<h2>Add an admin</h2>
+<%= render "shared/errors", record: @user %>
+<%= form_with model: [:admin, @user] do |form| %>
+  <%= form.label :email, "Slack email" %>
+  <%= form.email_field :email, required: true %>
+  <div class="actions">
+    <%= form.submit "Add admin" %>
+  </div>
+<% end %>

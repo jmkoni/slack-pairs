@@ -8,6 +8,7 @@ oauth_config:
   scopes:
     bot:
       - users:read
+      - users:read.email
       - mpim:write
       - im:write
       - chat:write

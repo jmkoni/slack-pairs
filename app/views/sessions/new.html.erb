@@ -1,0 +1,11 @@
+<% content_for :title, "Sign in" %>
+<h1>Sign in</h1>
+<p>Enter your Slack email. The bot will DM you a sign-in link.</p>
+
+<%= form_with url: session_path do |form| %>
+  <%= form.label :email %>
+  <%= form.email_field :email, required: true, autofocus: true, autocomplete: "email" %>
+  <div class="actions">
+    <%= form.submit "Send me a link" %>
+  </div>
+<% end %>

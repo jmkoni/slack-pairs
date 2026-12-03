@@ -1,0 +1,29 @@
+<% content_for :title, "Channels" %>
+<h1>Channels</h1>
+<p>Private channels users can join with <code>/add-to-channel &lt;name&gt;</code>. <code>/add-to-channel help</code> lists them with their descriptions.</p>
+
+<p><%= link_to "Add a channel", new_admin_channel_path %></p>
+
+<% if @channels.any? %>
+  <table>
+    <thead>
+      <tr><th>Name</th><th>Description</th><th>Channel ID</th><th><span class="hint">Actions</span></th></tr>
+    </thead>
+    <tbody>
+      <% @channels.each do |channel| %>
+        <tr>
+          <td><%= channel.name %></td>
+          <td><%= channel.description %></td>
+          <td><code><%= channel.slack_channel_id %></code></td>
+          <td>
+            <%= link_to "Edit", edit_admin_channel_path(channel) %>
+            <%= button_to "Remove", admin_channel_path(channel), method: :delete, class: "link-button",
+                  form: {onsubmit: "return confirm('Remove #{j channel.name}?')"} %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+<% else %>
+  <p class="hint">No channels yet.</p>
+<% end %>

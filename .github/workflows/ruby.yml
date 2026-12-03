@@ -20,6 +20,18 @@ jobs:
     strategy:
       matrix:
         ruby-version: ['3.4.10']
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      RAILS_ENV: test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/slack_pairs_test
 
     steps:
     - uses: actions/checkout@v4
@@ -33,6 +45,8 @@ jobs:
         bundler-cache: true # runs 'bundle install' and caches installed gems automatically
     - name: Run linter
       run: bundle exec standardrb
+    - name: Set up database
+      run: bin/rails db:create db:schema:load
     - name: Run tests
       run: bundle exec rspec
 
