@@ -35,3 +35,27 @@ jobs:
       run: bundle exec standardrb
     - name: Run tests
       run: bundle exec rspec
+
+  gem:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        ruby-version: ['3.3', '3.4.10']
+    defaults:
+      run:
+        working-directory: gem
+
+    steps:
+    - uses: actions/checkout@v4
+    - name: Set up Ruby
+      uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: ${{ matrix.ruby-version }}
+        working-directory: gem
+        bundler-cache: true
+    - name: Run linter
+      run: bundle exec standardrb
+    - name: Run tests
+      run: bundle exec rspec
+    - name: Build gem
+      run: gem build slack_pairs.gemspec

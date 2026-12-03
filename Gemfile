@@ -8,6 +8,7 @@ gem "puma"
 gem "sentry-ruby"
 gem "sentry-rails"
 gem "slack-ruby-client"
+gem "slack_pairs", path: "gem"
 gem "bootsnap", ">= 1.4.4", require: false
 
 group :development, :test do

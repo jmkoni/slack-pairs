@@ -1,0 +1,7 @@
+source "https://rubygems.org"
+
+gemspec
+
+gem "ostruct"
+gem "rspec"
+gem "standard"

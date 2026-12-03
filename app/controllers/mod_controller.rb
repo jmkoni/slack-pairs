@@ -7,7 +7,7 @@ class ModController < ApplicationController
   #
   # @return [Status Code] should return a 202
   def create
-    Slack::Client.send_mod_message(
+    SlackPairs::ModMessenger.new.call(
       user_id: params[:user_id],
       channel_id: params[:channel_id],
       channel_name: params[:channel_name],

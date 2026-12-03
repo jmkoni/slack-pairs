@@ -2,6 +2,8 @@
 
 This application is intended to be a self-hosted version of Donut, in addition to a bot that helps moderators of slack receive messages from their users. It can handle both groups and pairs.
 
+The pairing and bot logic lives in the [`slack_pairs` gem](gem/README.md) in `gem/`. This Rails app receives Slack's slash-command webhooks and configures the gem for our workspace in `config/initializers/slack_pairs.rb`.
+
 ## System Requirements
 
 **NOTE: if you want to use a version manager, please skip to the next section. Using a version manager is highly recommended.**
@@ -39,15 +41,15 @@ If you want to run individual methods, the best bet is to run `rails c` to open 
 
 ``` shell
 > rails c
-Loading development environment (Rails 6.1.7)
-3.0.0 :001 > pairs = CreateGroupsJob.balance_pairs([[1,2],[3,4],[5]])
+Loading development environment (Rails 8.1.4.1)
+3.4.10 :001 > SlackPairs::Grouper.balance_pairs([[1,2],[3,4],[5]])
  => [[1, 2], [3, 4, 5]]
 ```
 Note: You can do an example like this without setting the environment variables.
 
 ## Running tests
 
-`bundle exec rspec`
+`bundle exec rspec` for the app, and `cd gem && bundle exec rspec` for the gem.
 That's it!
 
 ## Running the linter
@@ -83,7 +85,7 @@ If you are using the modbot portion:
 - Short Description: `Adds you to the requested private channel`
 - Usage Hint: `<channel identifier> or help`
 
-6. Make sure to update the channels with the correct names and channel IDs in `SlackMessage`.
+6. Make sure to update the channels with the correct names and channel IDs in `config/initializers/slack_pairs.rb`.
 
 
 ## Updating the gems
