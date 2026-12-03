@@ -43,6 +43,47 @@ RSpec.describe SlackPairs::Matchmaker do
     matchmaker.run(date: first_monday)
   end
 
+  it "uses the configured pair size" do
+    config.groups_channel = nil
+    config.pair_size = 3
+    expect(client).to receive(:message_group).exactly(7).times
+
+    matchmaker.run(date: first_monday)
+  end
+
+  it "uses the configured group size" do
+    config.pairing_channel = nil
+    config.group_size = 5
+    sizes = []
+    allow(client).to receive(:message_group) { |group, **| sizes << group.size }
+
+    matchmaker.run(date: first_monday)
+
+    expect(sizes).to contain_exactly(5, 4, 4, 4, 4)
+  end
+
+  it "introduces groups with the configured message" do
+    config.pairing_channel = nil
+    config.group_message = "Hello {mentions}"
+    allow(client).to receive(:channel_members).and_return(["U1", "U2", "U3"])
+    expect(client).to receive(:message_group).with(anything, blocks: [hash_including(text: hash_including(text: start_with("Hello <@U")))])
+
+    matchmaker.run(date: first_monday)
+  end
+
+  [2, 3].each do |member_count|
+    it "never groups someone alone when the groups channel has #{member_count} members" do
+      config.pairing_channel = nil
+      allow(client).to receive(:channel_members).and_return((1..member_count).to_a)
+      sizes = []
+      allow(client).to receive(:message_group) { |group, **| sizes << group.size }
+
+      matchmaker.run(date: first_monday)
+
+      expect(sizes).to eq([member_count])
+    end
+  end
+
   it "does nothing except on the first Monday of the month" do
     expect(client).not_to receive(:channel_members)
 

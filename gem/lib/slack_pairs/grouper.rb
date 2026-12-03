@@ -3,18 +3,25 @@ module SlackPairs
   module Grouper
     module_function
 
+    MIN_GROUP_SIZE = 2
+
     # @param members [Array<String>] user IDs, ex: ["U1234", "U2345", "U3456"]
     # @param group_size [Integer] maximum group size
     # @return [Array<Array<String>>] shuffled groups; the last may be short, ex: [["U2345", "U1234"], ["U3456"]]
     def group_members(members:, group_size:)
       return [] if members.empty?
 
-      # With few members, halve the group size so we get at least two groups.
-      group_size = (members.length / 2.0).ceil if members.length < group_size * 2
-      members.shuffle.each_slice(group_size).to_a
+      members.shuffle.each_slice(effective_group_size(members.length, group_size)).to_a
     end
 
-    # Folds a leftover single member into the previous pair.
+    # With few members, halves the group size so there are at least two groups, but never below two.
+    def effective_group_size(member_count, group_size)
+      return group_size if member_count >= group_size * 2
+
+      [(member_count / 2.0).ceil, MIN_GROUP_SIZE].max
+    end
+
+    # Folds a leftover single member into the previous pair (or group).
     #
     # @example
     #   balance_pairs([[1, 2], [3]]) #=> [[1, 2, 3]]

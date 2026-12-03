@@ -21,6 +21,18 @@ RSpec.describe SlackPairs::Messages do
     )
   end
 
+  it "fills in a custom template" do
+    message = described_class.pair_message(pair: ["123", "456"], channel_id: "C123", template: "{mentions}: meet up! (from {channel}, {mentions})")
+
+    expect(message).to eq section("pair_introduction", "<@123> and <@456>: meet up! (from <#C123>, <@123> and <@456>)")
+  end
+
+  it "keeps backslashes in a template literally" do
+    message = described_class.group_message(group: ["123"], channel_id: "C1", template: 'C:\\0 {mentions}')
+
+    expect(message.first[:text][:text]).to eq('C:\\0 <@123>')
+  end
+
   it "generates the mod message" do
     message = described_class.mod_message(user_id: "U123", channel_id: "C123", channel_name: "fun_times", text: "something not great happened.")
 

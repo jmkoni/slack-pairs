@@ -19,18 +19,28 @@ gem "slack_pairs", github: "jmkoni/slack-pairs", glob: "gem/*.gemspec"
 ```ruby
 SlackPairs.configure do |config|
   config.token = ENV["SLACK_OAUTH_TOKEN"]
-  config.pairing_channel = ENV["PAIRING_CHANNEL"] # members are paired
-  config.groups_channel = ENV["GROUPS_CHANNEL"]   # members are grouped in 4s
-  config.mod_channel = ENV["MOD_CHANNEL"]          # receives /mods messages
-  config.contact_name = "Jennifer"                 # shown in error messages
-  config.ignored_user_ids = ["U0BOT"]              # never paired or listed as a mod
+  config.pairing_channel = "C0PAIRS1" # members are paired
+  config.pair_size = 2                # default
+  config.groups_channel = "C0GROUP1"  # members are grouped
+  config.group_size = 4               # default; groups are evened out
+  config.mod_channel = "C0MODS01"     # receives /mods messages
+  config.contact_name = "Jennifer"    # shown in error messages
+  config.ignored_user_ids = ["U0BOT"] # never paired or listed as a mod
   config.channels = {
     bipoc: {channel_id: "C01SYB3QMNW", description: "for anyone who identifies as BIPOC"}
   }
+
+  # Optional. {mentions} becomes the members; {channel} links to the pairing or groups channel.
+  config.pair_message = "Hi {mentions}! You've been paired up from {channel}."
+  config.group_message = "Hi {mentions}! You've been grouped up from {channel}."
 end
 ```
 
-Leave `pairing_channel` or `groups_channel` unset to skip it. The bot needs the scopes listed in the app's [README](../README.md#deploying-to-slack).
+Leave `pairing_channel` or `groups_channel` unset to skip it. Nobody is ever left in a group of one: a lone leftover member joins the previous pair or group.
+
+Instead of the global configuration, you can pass a `SlackPairs::Configuration` to each class, e.g. `SlackPairs::Matchmaker.new(config: config)`. The slack-pairs app does this to build it from its database on every run.
+
+The bot needs the scopes listed in the app's [README](../README.md#deploying-to-slack); `users:read.email` is only needed for `Client#user_id_for_email`.
 
 ## Usage
 

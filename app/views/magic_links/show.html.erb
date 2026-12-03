@@ -1,0 +1,7 @@
+<% content_for :title, "Sign in" %>
+<h1>Sign in to slack-pairs</h1>
+
+<%= form_with url: magic_link_path do |form| %>
+  <%= form.hidden_field :token, value: @token %>
+  <%= form.submit "Sign in" %>
+<% end %>

@@ -1,0 +1,20 @@
+<%= render "shared/errors", record: channel %>
+
+<%= form_with model: [:admin, channel] do |form| %>
+  <%= form.label :name %>
+  <p class="hint">What users type after <code>/add-to-channel</code>. Dashes are saved as underscores.</p>
+  <%= form.text_field :name, required: true, placeholder: "dungeons_and_dragons" %>
+
+  <%= form.label :description %>
+  <p class="hint">Shown in <code>/add-to-channel help</code>.</p>
+  <%= form.text_field :description, required: true, placeholder: "if you want to play D&D" %>
+
+  <%= form.label :slack_channel_id, "Slack channel ID" %>
+  <p class="hint">Starts with C. Find it in the channel's URL in a browser. The bot must be a member of the channel to invite people.</p>
+  <%= form.text_field :slack_channel_id, required: true, placeholder: "C01ABC23DEF" %>
+
+  <div class="actions">
+    <%= form.submit channel.persisted? ? "Save channel" : "Add channel" %>
+    <%= link_to "Cancel", admin_channels_path %>
+  </div>
+<% end %>

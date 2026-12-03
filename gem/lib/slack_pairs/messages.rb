@@ -3,20 +3,19 @@ module SlackPairs
   module Messages
     module_function
 
-    def pair_message(pair:, channel_id:)
-      section(
-        "pair_introduction",
-        ":wave: Hi #{mentions(pair)}! You've both been paired up for a coffee chat from <##{channel_id}>! " \
-        "Find a time to meet (Calendly is great for this) and have fun!"
-      )
+    DEFAULT_PAIR_MESSAGE = ":wave: Hi {mentions}! You've both been paired up for a coffee chat from {channel}! " \
+      "Find a time to meet (Calendly is great for this) and have fun!"
+    DEFAULT_GROUP_MESSAGE = ":wave: Hi {mentions}! You've been grouped up for a coffee chat from {channel}! " \
+      "Find a time to meet and have fun!"
+
+    # @param template [String] see Configuration#pair_message
+    def pair_message(pair:, channel_id:, template: DEFAULT_PAIR_MESSAGE)
+      section("pair_introduction", fill(template, pair, channel_id))
     end
 
-    def group_message(group:, channel_id:)
-      section(
-        "group_introduction",
-        ":wave: Hi #{mentions(group)}! You've been grouped up for a coffee chat from <##{channel_id}>! " \
-        "Find a time to meet and have fun!"
-      )
+    # @param template [String] see Configuration#group_message
+    def group_message(group:, channel_id:, template: DEFAULT_GROUP_MESSAGE)
+      section("group_introduction", fill(template, group, channel_id))
     end
 
     def mod_message(user_id:, channel_id:, channel_name:, text:)
@@ -32,6 +31,13 @@ module SlackPairs
       [{type: "section", block_id: block_id, text: {type: "mrkdwn", text: text}}]
     end
 
+    # Block form so backslashes in the replacements aren't read as backreferences.
+    def fill(template, user_ids, channel_id)
+      template
+        .gsub("{mentions}") { mentions(user_ids) }
+        .gsub("{channel}") { "<##{channel_id}>" }
+    end
+
     def mentions(user_ids)
       to_sentence(user_ids.map { |user_id| "<@#{user_id}>" })
     end
@@ -42,6 +48,6 @@ module SlackPairs
       "#{words[0..-2].join(", ")}, and #{words.last}"
     end
 
-    private_class_method :section, :mentions, :to_sentence
+    private_class_method :section, :fill, :mentions, :to_sentence
   end
 end

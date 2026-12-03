@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>slack-pairs<%= " · #{yield(:title)}" if content_for?(:title) %></title>
+    <%= csrf_meta_tags %>
+    <style>
+      :root { --text: #1d1c1d; --muted: #616061; --border: #dddddd; --accent: #4a154b; --bg: #ffffff; --soft: #f8f8f8; --error: #b3261e; --ok: #1e7b34; }
+      @media (prefers-color-scheme: dark) {
+        :root { --text: #e8e8e8; --muted: #a8a8a8; --border: #3a3a3a; --accent: #d6a7d8; --bg: #1a1d21; --soft: #22262b; --error: #ff8a80; --ok: #81c995; }
+      }
+      * { box-sizing: border-box; }
+      body { margin: 0; font: 16px/1.5 system-ui, sans-serif; color: var(--text); background: var(--bg); }
+      header { border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; }
+      header strong { margin-right: auto; }
+      header a, header button { color: var(--accent); }
+      main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+      h1 { font-size: 1.5rem; margin: 0 0 16px; }
+      h2 { font-size: 1.1rem; margin: 32px 0 8px; }
+      a { color: var(--accent); }
+      label { display: block; font-weight: 600; margin-top: 16px; }
+      .hint { color: var(--muted); font-size: 0.875rem; margin: 2px 0 6px; }
+      input[type=text], input[type=email], input[type=number], textarea {
+        width: 100%; padding: 8px; font: inherit; color: inherit; background: var(--bg);
+        border: 1px solid var(--border); border-radius: 6px;
+      }
+      input[type=number] { width: 6rem; }
+      textarea { min-height: 5rem; }
+      button, input[type=submit] {
+        font: inherit; padding: 8px 16px; border-radius: 6px; cursor: pointer;
+        border: 1px solid var(--accent); background: var(--accent); color: var(--bg);
+      }
+      .link-button { background: none; border: none; padding: 0; color: var(--accent); text-decoration: underline; }
+      .actions { margin-top: 24px; display: flex; gap: 16px; align-items: center; }
+      .flash { padding: 8px 12px; border-radius: 6px; background: var(--soft); border-left: 4px solid var(--ok); margin-bottom: 16px; }
+      .flash.alert { border-color: var(--error); }
+      .errors { color: var(--error); border: 1px solid var(--error); border-radius: 6px; padding: 8px 12px; margin-bottom: 16px; }
+      .errors ul { margin: 4px 0 0; padding-left: 20px; }
+      table { width: 100%; border-collapse: collapse; }
+      th, td { text-align: left; padding: 8px 8px 8px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+      td form { display: inline; }
+      .row { display: flex; flex-wrap: wrap; gap: 0 24px; }
+      code { background: var(--soft); padding: 1px 4px; border-radius: 4px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <strong>slack-pairs</strong>
+      <% if signed_in? %>
+        <%= link_to "Settings", admin_settings_path %>
+        <%= link_to "Channels", admin_channels_path %>
+        <%= link_to "Admins", admin_users_path %>
+        <%= button_to "Sign out", session_path, method: :delete, class: "link-button", form: {style: "display: inline"} %>
+      <% end %>
+    </header>
+    <main>
+      <% flash.each do |type, message| %>
+        <p class="flash <%= type %>" role="status"><%= message %></p>
+      <% end %>
+      <%= yield %>
+    </main>
+  </body>
+</html>

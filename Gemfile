@@ -4,6 +4,7 @@ git_source(:github) { |repo| "https://github.com/#{repo}.git" }
 ruby "3.4.10"
 
 gem "rails", "~> 8.1.0"
+gem "pg"
 gem "puma"
 gem "sentry-ruby"
 gem "sentry-rails"

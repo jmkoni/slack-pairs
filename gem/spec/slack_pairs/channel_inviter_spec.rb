@@ -46,10 +46,10 @@ RSpec.describe SlackPairs::ChannelInviter do
     add("BiPoc")
   end
 
-  it "treats a dash as an underscore" do
+  it "treats dashes as underscores" do
     expect(web_client).to receive(:conversations_invite).with({channel: "C0257UWRF8A", users: "1235"})
 
-    add("dungeons-and_dragons")
+    add(" dungeons-and-dragons ")
   end
 
   it "tells the user if Slack can't find the channel" do

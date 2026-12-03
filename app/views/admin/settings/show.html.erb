@@ -1,0 +1,49 @@
+<% content_for :title, "Settings" %>
+<h1>Settings</h1>
+<%= render "shared/errors", record: @setting %>
+
+<%= form_with model: @setting, url: admin_settings_path, method: :patch do |form| %>
+  <h2>Pairing and groups</h2>
+  <p class="hint">Runs on the first Monday of each month. Leave a channel blank to skip it.</p>
+
+  <%= form.label :pairing_channel, "Pairing channel ID" %>
+  <p class="hint">Members of this channel are paired up. Find the ID (it starts with C) in the channel's URL in a browser.</p>
+  <%= form.text_field :pairing_channel, placeholder: "C01ABC23DEF" %>
+
+  <%= form.label :pair_size, "People per pair" %>
+  <p class="hint">If one person is left over, they join the last pair.</p>
+  <%= form.number_field :pair_size, in: Setting::SIZES %>
+
+  <%= form.label :pair_message, "Pair introduction" %>
+  <p class="hint"><code>{mentions}</code> becomes the people in the pair; <code>{channel}</code> links to the pairing channel.</p>
+  <%= form.text_area :pair_message, rows: 3 %>
+
+  <%= form.label :groups_channel, "Groups channel ID" %>
+  <p class="hint">Members of this channel are put into groups.</p>
+  <%= form.text_field :groups_channel, placeholder: "C01ABC23DEF" %>
+
+  <%= form.label :group_size, "Maximum people per group" %>
+  <p class="hint">Groups are evened out, so they may be one smaller.</p>
+  <%= form.number_field :group_size, in: Setting::SIZES %>
+
+  <%= form.label :group_message, "Group introduction" %>
+  <p class="hint"><code>{mentions}</code> becomes the people in the group; <code>{channel}</code> links to the groups channel.</p>
+  <%= form.text_area :group_message, rows: 3 %>
+
+  <h2>Mod bot</h2>
+  <%= form.label :mod_channel, "Mod channel ID" %>
+  <p class="hint">Receives <code>/mods</code> messages. <code>/mods list</code> lists its members.</p>
+  <%= form.text_field :mod_channel, placeholder: "C01ABC23DEF" %>
+
+  <%= form.label :contact_name, "Contact name" %>
+  <p class="hint">Who users are told to contact when something goes wrong, e.g. "Jennifer" or "the mods".</p>
+  <%= form.text_field :contact_name %>
+
+  <%= form.label :ignored_user_ids_text, "Ignored user IDs" %>
+  <p class="hint">Bots and anyone else who should never be paired or listed as a mod. One Slack user ID (starting with U) per line.</p>
+  <%= form.text_area :ignored_user_ids_text, rows: 3 %>
+
+  <div class="actions">
+    <%= form.submit "Save settings" %>
+  </div>
+<% end %>
