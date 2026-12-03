@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        ruby-version: ['3.3.4']
+        ruby-version: ['3.4.10']
 
     steps:
     - uses: actions/checkout@v4
